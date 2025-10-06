@@ -6,10 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"os"
 	"time"
 
-	"github.com/go-sql-driver/mysql"
+	_ "github.com/lib/pq"
 	"github.com/vivekkb14/goblogbackend/common"
 )
 
@@ -19,33 +18,37 @@ type DataBase struct {
 
 var GlobalDatabase *DataBase
 
-func (database *DataBase) InitialiseDatabaeServer() error {
-	cfg := mysql.Config{
-		User:   os.Getenv("DBUSER"),
-		Passwd: os.Getenv("DBPASS"),
-		Net:    "tcp",
-		Addr:   "127.0.0.1:3306",
-		DBName: "new_db_kbv",
-	}
+const (
+	host     = "localhost"
+	port     = 5432
+	user     = "root"
+	password = "your_password"
+	dbname   = "new_db_kbv"
+)
+
+func (database *DataBase) InitialiseDatabaseServer() error {
+	fmt.Println("### Initialising Database connection ###")
+	psqlInfo := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
+		host, port, user, password, dbname)
 	// Get a database handle.
 	var err error
-	database.Db, err = sql.Open("mysql", cfg.FormatDSN())
+	database.Db, err = sql.Open("postgres", psqlInfo)
 	if err != nil {
-		fmt.Println(err.Error())
+		fmt.Println("error connecting db", err.Error())
 		return err
 	}
 
 	pingErr := database.Db.Ping()
 	if pingErr != nil {
-		fmt.Println(pingErr.Error())
+		fmt.Println("error pinging db", pingErr.Error())
 		return pingErr
 	}
 	return nil
 }
 
 func (database *DataBase) CreateProductTable() error {
-	query := `CREATE TABLE IF NOT EXISTS articles(Id int primary key auto_increment, Title text, 
-		Content text, Author text)`
+	query := `CREATE TABLE IF NOT EXISTS articles(Id SERIAL PRIMARY KEY, Title VARCHAR(100), 
+		Content VARCHAR(100), Author VARCHAR(100))`
 	ctx, cancelfunc := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancelfunc()
 	res, err := database.Db.ExecContext(ctx, query)
@@ -126,10 +129,10 @@ func (database *DataBase) SelectAuthorInfo(id int) (common.Author, error) {
 		}
 		fmt.Printf("%v\n", author)
 		if author.Id == 0 {
-			return author, errors.New("Couldn't not find blog of the id number")
+			return author, errors.New("couldn't not find blog of the id number")
 		}
 	} else {
-		return author, errors.New("Couldn't not find blog of the id number")
+		return author, errors.New("couldn't not find blog of the id number")
 	}
 	return author, nil
 }

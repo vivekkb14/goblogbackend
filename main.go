@@ -9,7 +9,7 @@ import (
 
 func main() {
 	dbops.GlobalDatabase = new(dbops.DataBase)
-	err := dbops.GlobalDatabase.InitialiseDatabaeServer()
+	err := dbops.GlobalDatabase.InitialiseDatabaseServer()
 	if err != nil {
 		fmt.Println("Error in initialising database")
 		return

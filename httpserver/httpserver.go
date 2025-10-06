@@ -46,7 +46,7 @@ func insertIntoDb(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Content-Type", "application/json")
 		_, err := w.Write(out)
 		if err != nil {
-			fmt.Errorf(err.Error())
+			fmt.Printf("error %s", err.Error())
 		}
 	}()
 
@@ -90,7 +90,6 @@ func getAllAuthorInfo(w http.ResponseWriter) {
 	}
 	response.Data = res.([]common.Author)
 	fmt.Println("AUTHOR: ", res)
-	return
 }
 
 func getSingleAuthorInfo(w http.ResponseWriter, idNumber string) {
@@ -118,5 +117,4 @@ func getSingleAuthorInfo(w http.ResponseWriter, idNumber string) {
 		fmt.Println("Error getting user info ")
 		return
 	}
-	return
 }
